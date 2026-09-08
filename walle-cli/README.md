@@ -67,3 +67,16 @@ java -jar walle-cli-all.jar batch2 -f /Users/Meituan/walle/app/config.json  /Use
 java -jar walle-cli-all.jar -h
 ```
 
+## 回归验证
+
+需要 Python 3、JDK，以及包含 `aapt2` 和 `apksigner` 的 Android SDK Build Tools。
+测试使用临时证书生成 APK，无需业务 APK 或设备。
+
+```bash
+python3 walle-cli/tests/test_cli.py \
+  --jar /path/to/rebuilt/walle-cli-all.jar \
+  --apksigner "$ANDROID_HOME/build-tools/36.0.0/apksigner"
+```
+
+覆盖 verity v2/v3 签名下的渠道写入、批量生成、更新、删除、对齐边界，以及写入失败的非零退出码。
+可加 `--old-jar /path/to/walle-1.1.6.jar` 对照重现旧版本的 4133 字节错误。
