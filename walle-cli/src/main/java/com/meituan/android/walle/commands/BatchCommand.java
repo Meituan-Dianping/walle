@@ -66,7 +66,7 @@ public class BatchCommand implements IWalleCommand {
                     }
                 }
             } catch (IOException e) {
-                e.printStackTrace();
+                throw new IllegalStateException("Failed to write APK channel information", e);
             }
         }
     }
@@ -80,7 +80,7 @@ public class BatchCommand implements IWalleCommand {
             FileUtils.copyFile(inputFile, channelApk);
             ChannelWriter.put(channelApk, channel, extraInfo);
         } catch (IOException | SignatureNotFoundException e) {
-            e.printStackTrace();
+            throw new IllegalStateException("Failed to write APK channel information", e);
         }
     }
 }

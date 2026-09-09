@@ -174,7 +174,10 @@ public final class PayloadWriter {
                         "No APK Signature Scheme v2 block in APK Signing Block");
             }
 
-            final boolean needPadding = originIdValues.remove(ApkUtil.VERITY_PADDING_BLOCK_ID) != null;
+            final boolean hadPadding = originIdValues.remove(ApkUtil.VERITY_PADDING_BLOCK_ID) != null;
+            // An exactly aligned block may have no padding entry; preserve alignment on later writes.
+            final boolean needPadding = hadPadding ||
+                    (centralDirStartOffset - apkSigningBlockOffset) % ApkUtil.ANDROID_COMMON_PAGE_ALIGNMENT_BYTES == 0;
             final ApkSigningBlock apkSigningBlock = handler.handle(originIdValues);
             // replace VERITY_PADDING_BLOCK with new one
             if (needPadding) {
@@ -187,15 +190,15 @@ public final class PayloadWriter {
                 // uint64:  size (same as the one above)
                 // uint128: magic
 
-                int blocksSize = 0;
+                long blocksSize = 0;
                 for (ApkSigningPayload payload : apkSigningBlock.getPayloads()) {
                     blocksSize += payload.getTotalSize();
                 }
 
-                int resultSize = 8 + blocksSize + 8 + 16; // size(uint64) + pairs size + size(uint64) + magic(uint128)
+                long resultSize = 8 + blocksSize + 8 + 16; // size(uint64) + pairs size + size(uint64) + magic(uint128)
                 if (resultSize % ApkUtil.ANDROID_COMMON_PAGE_ALIGNMENT_BYTES != 0) {
                     int padding = ApkUtil.ANDROID_COMMON_PAGE_ALIGNMENT_BYTES - 12 // size(uint64) + id(uint32)
-                            - (resultSize % ApkUtil.ANDROID_COMMON_PAGE_ALIGNMENT_BYTES);
+                            - (int) (resultSize % ApkUtil.ANDROID_COMMON_PAGE_ALIGNMENT_BYTES);
                     if (padding < 0) {
                         padding += ApkUtil.ANDROID_COMMON_PAGE_ALIGNMENT_BYTES;
                     }
@@ -230,7 +233,7 @@ public final class PayloadWriter {
                     }
                 } else {
                     centralDirBytes = new byte[(int) (fileChannel.size() - centralDirStartOffset)];
-                    fIn.read(centralDirBytes);
+                    fIn.readFully(centralDirBytes);
                 }
 
                 //update apk sign

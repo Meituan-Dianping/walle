@@ -27,9 +27,8 @@ public class RemoveCommand implements IWalleCommand {
                     ChannelWriter.remove(file);
                     return true;
                 } catch (IOException | SignatureNotFoundException e) {
-                    e.printStackTrace();
+                    throw new IllegalStateException("Failed to write APK channel information", e);
                 }
-                return false;
             }
         });
     }

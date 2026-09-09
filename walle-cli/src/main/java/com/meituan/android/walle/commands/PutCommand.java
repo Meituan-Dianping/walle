@@ -43,14 +43,14 @@ public class PutCommand implements IWalleCommand{
             try {
                 ChannelWriter.put(outputFile, channel, extraInfo);
             } catch (IOException | SignatureNotFoundException e) {
-                e.printStackTrace();
+                throw new IllegalStateException("Failed to write APK channel information", e);
             }
         } else {
             try {
                 FileUtils.copyFile(inputFile, outputFile);
                 ChannelWriter.put(outputFile, channel, extraInfo);
             } catch (IOException | SignatureNotFoundException e) {
-                e.printStackTrace();
+                throw new IllegalStateException("Failed to write APK channel information", e);
             }
         }
     }
