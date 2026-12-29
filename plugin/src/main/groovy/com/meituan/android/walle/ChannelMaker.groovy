@@ -22,6 +22,7 @@ import org.gradle.api.tasks.TaskAction
 
 import java.nio.ByteBuffer
 import java.nio.channels.FileChannel
+import java.nio.file.StandardCopyOption
 import java.text.SimpleDateFormat
 
 class ChannelMaker extends DefaultTask {
@@ -265,7 +266,11 @@ class ChannelMaker extends DefaultTask {
         if (extension.apkFileNameFormat != null && extension.apkFileNameFormat.length() > 0) {
             def newApkFileName = new SimpleTemplateEngine().createTemplate(extension.apkFileNameFormat).make(nameVariantMap).toString()
             if (!newApkFileName.contentEquals(apkFileName)) {
-                channelApkFile.renameTo(new File(newApkFileName, channelOutputFolder))
+                File outputFile = new File(channelOutputFolder, newApkFileName)
+                if (outputFile.isDirectory()) {
+                    throw new GradleException("Channel APK output is a directory: $outputFile")
+                }
+                java.nio.file.Files.move(channelApkFile.toPath(), outputFile.toPath(), StandardCopyOption.REPLACE_EXISTING)
             }
         }
     }
